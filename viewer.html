@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ABC Viewer</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/abcjs@6.2.3/dist/abcjs-basic-min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 10px;
+    }
+    #paper {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <button id="play">Play</button>
+  <div id="paper"></div>
+
+  <script>
+    function getParam(name) {
+      return new URLSearchParams(window.location.search).get(name);
+    }
+
+    const abcRaw = getParam("abc");
+
+    if (!abcRaw) {
+      document.body.innerHTML = "<p>No ABC data provided</p>";
+    } else {
+      const abc = decodeURIComponent(abcRaw);
+
+      const visualObj = abcjs.renderAbc("paper", abc);
+
+      const synthControl = new abcjs.synth.SynthController();
+      synthControl.load("#play", null, { displayRestart: true });
+
+      const synth = new abcjs.synth.CreateSynth();
+      synth.init({ visualObj: visualObj[0] })
+           .then(() => synthControl.setTune(visualObj[0], false));
+    }
+  </script>
+</body>
+</html>
